@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+passlib[bcrypt]
+email-validator
+python-dotenv
+PyJWT
+alembic
