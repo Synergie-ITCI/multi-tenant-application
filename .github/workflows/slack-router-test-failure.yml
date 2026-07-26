@@ -1,0 +1,18 @@
+name: Slack Router Test Failure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fail-for-router-test:
+    name: Intentional failure for Slack router test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Fail intentionally
+        run: |
+          echo "Intentional failure for Slack router workflow_run test."
+          exit 1
