@@ -1,0 +1,54 @@
+name: Slack Router Synthetic Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      event_type:
+        description: Approved event to simulate
+        required: true
+        type: choice
+        options:
+          - pull_request_review_requested
+          - pull_request_merged
+          - deployment_succeeded
+          - deployment_failed
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-pr:
+    name: Send synthetic PR test event to integration-test
+    if: ${{ inputs.event_type == 'pull_request_review_requested' || inputs.event_type == 'pull_request_merged' }}
+    uses: Synergie-ITCI/.github/.github/workflows/github-slack-router.yml@v1
+    with:
+      event_type: pull_request
+      event_payload_json: >-
+        ${{
+          inputs.event_type == 'pull_request_review_requested' &&
+          '{"action":"review_requested","repository":{"full_name":"Synergie-ITCI/multi-tenant-application"},"pull_request":{"title":"Synthetic review request test","number":1,"user":{"login":"SaurabhVermaIN"},"base":{"ref":"main"},"html_url":"https://github.com/Synergie-ITCI/multi-tenant-application/pulls"},"requested_reviewer":{"login":"synthetic-reviewer"},"sender":{"login":"SaurabhVermaIN"}}' ||
+          '{"action":"closed","repository":{"full_name":"Synergie-ITCI/multi-tenant-application"},"pull_request":{"merged":true,"title":"Synthetic merge test","number":1,"merged_by":{"login":"SaurabhVermaIN"},"base":{"ref":"main"},"merged_at":"2026-07-26T00:00:00Z","html_url":"https://github.com/Synergie-ITCI/multi-tenant-application/pulls"},"sender":{"login":"SaurabhVermaIN"}}'
+        }}
+      routing_config_json: ${{ vars.SYNERGIE_SLACK_ROUTING_JSON }}
+      test_mode: true
+      production_routes_enabled: false
+    secrets:
+      SLACK_NOTIFIER_BOT_TOKEN: ${{ secrets.SLACK_NOTIFIER_BOT_TOKEN }}
+
+  synthetic-deployment:
+    name: Send synthetic deployment test event to integration-test
+    if: ${{ inputs.event_type == 'deployment_succeeded' || inputs.event_type == 'deployment_failed' }}
+    uses: Synergie-ITCI/.github/.github/workflows/github-slack-router.yml@v1
+    with:
+      event_type: deployment_status
+      event_payload_json: >-
+        ${{
+          inputs.event_type == 'deployment_succeeded' &&
+          '{"repository":{"full_name":"Synergie-ITCI/multi-tenant-application"},"deployment_status":{"state":"success","created_at":"2026-07-26T00:00:00Z","target_url":"https://github.com/Synergie-ITCI/multi-tenant-application/actions"},"deployment":{"environment":"staging","ref":"main","sha":"0000000000000000000000000000000000000000"},"sender":{"login":"SaurabhVermaIN"}}' ||
+          '{"repository":{"full_name":"Synergie-ITCI/multi-tenant-application"},"deployment_status":{"state":"failure","created_at":"2026-07-26T00:00:00Z","target_url":"https://github.com/Synergie-ITCI/multi-tenant-application/actions"},"deployment":{"environment":"staging","ref":"main","sha":"0000000000000000000000000000000000000000"},"sender":{"login":"SaurabhVermaIN"}}'
+        }}
+      routing_config_json: ${{ vars.SYNERGIE_SLACK_ROUTING_JSON }}
+      test_mode: true
+      production_routes_enabled: false
+    secrets:
+      SLACK_NOTIFIER_BOT_TOKEN: ${{ secrets.SLACK_NOTIFIER_BOT_TOKEN }}

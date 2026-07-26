@@ -1,0 +1,26 @@
+name: Slack Notifications
+
+on:
+  pull_request:
+    types: [review_requested, closed]
+  workflow_run:
+    workflows:
+      - "Slack Router Test Failure"
+    types: [completed]
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    name: Route GitHub event to Slack
+    uses: Synergie-ITCI/.github/.github/workflows/github-slack-router.yml@v1
+    with:
+      event_type: ${{ github.event_name }}
+      event_payload_json: ${{ toJson(github.event) }}
+      routing_config_json: ${{ vars.SYNERGIE_SLACK_ROUTING_JSON }}
+      test_mode: true
+      production_routes_enabled: false
+    secrets:
+      SLACK_NOTIFIER_BOT_TOKEN: ${{ secrets.SLACK_NOTIFIER_BOT_TOKEN }}
