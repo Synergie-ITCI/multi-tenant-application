@@ -1,0 +1,14 @@
+name: PR Quality Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+jobs:
+  pr-quality-gate:
+    uses: Synergie-ITCI/.github/.github/workflows/reusable-pr-quality-gate.yml@main
